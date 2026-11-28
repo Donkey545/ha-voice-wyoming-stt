@@ -1,0 +1,29 @@
+# Wyoming ONNX ASR for Home Assistant Assist.
+#
+# WARNING: the image tag below is UNPINNED. `:latest` can move at any time and
+# silently change the recognizer. For production, pin by digest:
+#
+#   image: ghcr.io/tboby/wyoming-onnx-asr@sha256:5c1b759f878e4e3aeaa3848b72412170cc78fc697cbc7ada2c41833f18731215
+#
+# That digest was recorded from `docker inspect` on this host; re-verify it
+# before trusting it elsewhere:
+#
+#   docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/tboby/wyoming-onnx-asr:latest
+#
+# Model weights live in /home/dlopriore/parak on the host and are mounted at
+# /data. Keep that directory in the disaster-recovery backup too.
+
+services:
+  wyoming-onnx-asr:
+    image: ghcr.io/tboby/wyoming-onnx-asr:latest
+    container_name: wyoming-onnx-asr
+    restart: unless-stopped
+    ports:
+      - "10300:10300"
+    volumes:
+      - /home/dlopriore/parak:/data
+    command:
+      - --uri
+      - tcp://*:10300
+      - --model-en
+      - nemo-parakeet-tdt-0.6b-v2
